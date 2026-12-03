@@ -1,7 +1,21 @@
-# dsh-ssh-hub bundle patch：挂载 ssh_hub 工具。
-# 通过 `dsh plugin --profile <name> add github:xhj-cloud/dsh-ssh-hub` 安装时，
-# dsh CLI 的 reconcile 会自动把本包加入 profile 的 bundles 层（无需手动加 insert）。
+# dsh-ssh-hub 插件补丁层（安装即生效）：
+# 注册 ssh_hub 宿主插件工具（本包 index.js 经 apply() 注入）。
+#
+# 挂载方式与 dsh-video-analyzer / dsh-sketchup 一致：
+# 本包作为 DSH bundle 安装（file: 本地路径或 npm 包），本补丁层的 insert 行
+# 声明插件条目（name = 本包包名，模块从 bundle 解析）并提供 config。
+# 不再有 profile 内手动拷贝的 index-rN.js 薄壳与版本号手工递增。
+#
+# 依赖：
+#   - 系统 ssh/scp（OpenSSH）
+#   - Python >= 3.10（默认用项目内 .venv，纯标准库无第三方依赖）
+#   - macOS 钥匙串（密码加密存储）
+#
+# 前置：首次使用先 `ssh_hub init` + `add` 登记服务器；
+# 连接远程服务器与读写 ~/.ssh 涉及宿主机/远程操作与用户授权。
 - insert:
     - id: ssh-hub
-      name: 'dsh-ssh-hub'
-
+      name: dsh-ssh-hub
+      config:
+        projectDir: /Users/xianghaojing/projects/dsh-ssh-hub
+        python: /Users/xianghaojing/projects/dsh-ssh-hub/.venv/bin/python

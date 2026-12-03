@@ -1,12 +1,18 @@
 "use strict";
 /**
- * dsh-ssh-hub 主机插件：注册 ssh_hub 动态工具。
+ * dsh-ssh-hub 宿主端（Host half）：注册 ssh_hub 动态工具。
  *
  * 工具通过子进程调用本包的 Python CLI（纯标准库，无第三方依赖），密钥统一
  * 存放在 ~/.ssh/dsh-ssh-hub 并由 dsh 与系统 ssh 复用。
  *
- * 配置项（cordis.patch.yml 的 config）:
- *   projectDir  项目目录（默认本包所在目录，即安装后的 node_modules/dsh-ssh-hub）
+ * 挂载方式（与 dsh-video-analyzer / dsh-sketchup 一致）：
+ * 本包作为 DSH bundle 安装（file: 路径或 npm 包），dsh 加载本文件为宿主
+ * 插件模块，apply() 注入 ssh_hub 工具；cordis.patch.yml 的 insert 行提供
+ * config。不再有 profile 内手动拷贝的 index-rN.js 薄壳。
+ *
+ * 配置项（本包 cordis.patch.yml 的 config）:
+ *   projectDir  项目目录（默认本包所在目录，即安装后的 node_modules/dsh-ssh-hub
+ *               或 file: 安装时的源码目录）
  *   python      Python 可执行文件（默认 <projectDir>/.venv/bin/python，
  *               不存在时回退到 PATH 中的 python3；要求 >= 3.10）
  */
@@ -17,7 +23,7 @@ const { existsSync } = require("node:fs");
 const name = "ssh-hub";
 const inject = ["tools"];
 
-const DEFAULT_PROJECT_DIR = join(__dirname, "..");
+const DEFAULT_PROJECT_DIR = __dirname;
 const MAX_OUTPUT = 30000;
 
 function resolveProjectDir(config) {

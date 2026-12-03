@@ -93,27 +93,35 @@ ssh-hub run web01 -- df -h  # 免交互执行远程命令
 `ssh_hub` 动态工具，使 agent 可直接通过工具管理密钥、连接远程服务器并做代码操作
 （`run` 远程执行 + `get`/`put` scp 文件传输，完成 拉取→修改→上传→远程测试 闭环）。
 
-### 一键安装（推荐）
+### 安装方式（DSH bundle）
+
+本包按标准 DSH bundle 挂载（与 `dsh-video-analyzer` / `dsh-sketchup` 一致）：
+根目录 `package.json` 携带 `dsh` 清单，`cordis.patch.yml` 声明插件条目与 config，
+`index.js` 是宿主插件入口（`apply()` 注入 `ssh_hub` 工具）。安装后 dsh 自动把本包
+注册为 profile 的 bundle 层，之后任何 agent 会话都可直接使用 `ssh_hub` 工具。
+
+**从仓库安装：**
 
 ```bash
 dsh plugin --profile web add github:xhj-cloud/dsh-ssh-hub
 ```
 
-安装后 dsh 自动把本包注册为 profile 的 bundle 层，重启 `dsh web` 生效；之后任何
-agent 会话都可直接使用 `ssh_hub` 工具。卸载：`dsh plugin --profile web remove dsh-ssh-hub`。
+**本地开发安装（file: 指向源码目录，改动即生效，无需拷贝/版本号递增）：**
 
-要求：Node >= 18（随 dsh 自带）；PATH 中有 Python >= 3.10（CLI 为纯标准库，无第三方
-依赖；若包目录内存在 `.venv/bin/python` 则优先使用）。
+```bash
+dsh plugin --profile web add file:/Users/xianghaojing/projects/dsh-ssh-hub
+```
 
-### 本地开发安装
+> 旧方式（profile 内手拷 `plugins/dsh-ssh-hub/index-rN.js` 薄壳 + 手工递增版本号）
+> 已废弃并移除。bundle 安装直接解析源码目录，`index.js` 的改动在下次会话/重载即
+> 生效；Python CLI 部分（`ssh_hub/*.py`）每次调用即取最新代码，无需任何重载。
 
-- 插件源码：`plugin/index.js`（零依赖 CJS，子进程调用本项目的 Python CLI）
-- 入口：在 `~/.dsh/profiles/web/plugins/dsh-ssh-hub/` 放一个入口文件，并在
-  `cordis.patch.yml` 的 `ssh-hub` 条目中指向它（profile 本地路径，非 node_modules），
-  config 指定 `projectDir` 为本项目目录
-- **重载**：修改 `plugin/index.js` 后，在 plugins 目录新建 `index-rN.js`（复制入口内容）
-  并把 patch 的 `name` 换成新文件即可热重载（入口会先清除源码 require 缓存）。
-  Python CLI 部分的改动（`ssh_hub/*.py`）无需重载，每次调用即取最新代码
+卸载：`dsh plugin --profile web remove dsh-ssh-hub`。
+
+要求：Node >= 18（随 dsh 自带）；dsh >= 0.2.1-rc.2；PATH 中有 Python >= 3.10
+（CLI 为纯标准库，无第三方依赖；若包目录内存在 `.venv/bin/python` 则优先使用，
+本机在 `cordis.patch.yml` 的 config 中显式指定 `projectDir` / `python`）。
+
 - **密码**：`ssh_hub` 工具的 `add`/`password_set` 会把密码加密存入 macOS 钥匙串，
   任何 agent 无需知道明文即可连接（密钥失败自动回退密码，SSH_ASKPASS 驱动）
 

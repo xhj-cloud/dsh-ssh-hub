@@ -1,15 +1,18 @@
 {
   "name": "dsh-ssh-hub",
-  "version": "0.1.1",
-  "description": "dsh (DeepSeek Harness) host plugin + Python CLI: centralized remote-server SSH key/password management; agents run commands and transfer files on servers directly",
+  "version": "0.2.0",
+  "description": "dsh (DeepSeek Harness) 宿主插件 bundle + Python CLI：集中管理远程服务器 SSH 密钥/密码，agent 直接在服务器上执行命令与传输文件（单 ssh_hub 工具）。",
   "license": "MIT",
   "type": "commonjs",
-  "main": "./plugin/index.js",
+  "main": "index.js",
   "exports": {
-    ".": "./plugin/index.js",
+    ".": "./index.js",
     "./package.json": "./package.json"
   },
   "dsh": {
+    "engines": {
+      "dsh": ">=0.2.1-rc.2"
+    },
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
@@ -22,6 +25,7 @@
     "dsh",
     "deepseek-harness",
     "plugin",
+    "bundle",
     "cordis",
     "ssh"
   ],
