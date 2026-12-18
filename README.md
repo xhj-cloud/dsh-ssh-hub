@@ -136,4 +136,4 @@ python -m unittest discover -s tests -v
 
 ## License / 许可证
 
-本项目采用 [MIT License](LICENSE) 协议开源：可以自由查看、使用、修改和分发（包括商业用途），仅需保留版权声明和许可声明。
+本项目采用 [AGPL-3.0](LICENSE)（GNU Affero General Public License v3.0）协议开源：您可以自由查看、使用、修改和分发（包括商业用途），但通过网络提供服务或分发修改版本时，必须向用户或公众提供完整的源代码。
